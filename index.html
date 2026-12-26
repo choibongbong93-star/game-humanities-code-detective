@@ -601,9 +601,9 @@
   ];
 
   const RANKS = [
-    {min:12, medal:"🏆", name:"문화코드 그랜드마스터", sub:"게임 너머의 세계가 보입니다. 당신은 이미 게임 인문학자!"},
-    {min:10, medal:"🥇", name:"문화코드 탐정", sub:"날카로운 렌즈를 가졌네요. 몇 조각만 더 읽으면 완벽한 탐정입니다."},
-    {min:7,  medal:"🥈", name:"호모 루덴스", sub:"놀이의 눈으로 세상을 보기 시작했습니다. 다시 도전해 렌즈를 더 모아 보세요."},
+    {min:13, medal:"🏆", name:"문화코드 그랜드마스터", sub:"13개의 렌즈를 모두 모았습니다. 게임 너머의 세계가 보입니다!"},
+    {min:11, medal:"🥇", name:"문화코드 탐정", sub:"날카로운 렌즈를 가졌네요. 몇 조각만 더 읽으면 완벽한 탐정입니다."},
+    {min:8,  medal:"🥈", name:"호모 루덴스", sub:"놀이의 눈으로 세상을 보기 시작했습니다. 다시 도전해 렌즈를 더 모아 보세요."},
     {min:0,  medal:"🔍", name:"예비 탐정", sub:"첫 단서를 찾았습니다. 강좌와 함께라면 금세 문화코드가 읽히기 시작합니다."}
   ];
 
@@ -657,10 +657,11 @@
     ROUNDS.forEach((r, idx) => {
       const d = document.createElement("span");
       d.className = "lens-dot";
-      if(idx < state.i) d.classList.add("on"); // answered
-      if(idx === state.i) d.classList.add("now");
-      d.textContent = idx < state.i ? (state.results[idx] && state.results[idx].ok ? "✓" : "·") : (idx + 1);
-      d.title = idx < state.i ? r.lens : ("사건 파일 " + (idx + 1));
+      const done = idx < state.i || (idx === state.i && state.answered);
+      if(done) d.classList.add("on");
+      if(idx === state.i && !state.answered) d.classList.add("now");
+      d.textContent = done ? (state.results[idx] && state.results[idx].ok ? "✓" : "✕") : (idx + 1);
+      d.title = done ? r.lens : ("사건 파일 " + (idx + 1));
       box.appendChild(d);
     });
   }
