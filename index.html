@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="중앙대학교 K-MOOC 「게임 인문학」(심호남) 체험형 미니게임 — 게임 속에 숨은 나라의 문화코드를 읽어내는 문화코드 탐정" />
+<title>문화코드 탐정 — 게임 인문학 체험형 미니게임</title>
+<style>
+  :root{
+    --ink:#0d1b22;
+    --ink-2:#12303a;
+    --paper:#f8f3e6;
+    --paper-2:#efe6d2;
+    --gold:#e8b04a;
+    --gold-2:#c98a1e;
+    --mint:#5fd3b2;
+    --red:#e0605a;
+    --blue:#3d6fb6;
+    --muted:#6b6252;
+    --line:rgba(13,27,34,.14);
+    --shadow:0 18px 40px rgba(0,0,0,.28);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(95,211,178,.16), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(232,176,74,.14), transparent 60%),
+      linear-gradient(160deg,#0a161c 0%, #0e2530 55%, #0a1a21 100%);
+    min-height:100vh;
+    min-height:100dvh;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 48px;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;opacity:.06;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px);
+    background-size:36px 36px;
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;color:#eaf3f0;font-size:13px;letter-spacing:.01em}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--gold),#f2d38b);display:grid;place-items:center;color:#2a1c02;font-weight:900;font-size:15px;box-shadow:0 4px 12px rgba(232,176,74,.35)}
+  .brand small{display:block;font-size:11px;color:#94b3ad;line-height:1.25}
+  .ghost{
+    background:rgba(255,255,255,.08);color:#eaf3f0;border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;
+    font-family:inherit;white-space:nowrap;
+  }
+  .ghost:hover{background:rgba(255,255,255,.16)}
+  .ghost:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--paper);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px 24px 24px;
+    border:1px solid rgba(255,255,255,.5);
+    position:relative;
+    overflow:hidden;
+  }
+  .panel::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(600px 160px at 100% 0%, rgba(232,176,74,.12), transparent 70%);
+  }
+  .hidden{display:none !important}
+
+  /* ---------- start screen ---------- */
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#7a5410;background:#f6e3b9;border:1px solid #e6c982;border-radius:999px;padding:6px 12px;letter-spacing:.01em}
+  h1.title{font-family:"AppleMyungjo","Nanum Myeongjo","Batang",serif;font-size:clamp(34px,7.4vw,52px);line-height:1.14;margin:16px 0 6px;letter-spacing:-.02em}
+  h1.title em{font-style:normal;color:var(--gold-2)}
+  .subtitle{font-size:16px;color:#3d4a44;margin:0 0 16px;font-weight:600}
+  .lead{font-size:15.5px;color:#3a3a34;margin:0 0 18px}
+  .lead b{background:linear-gradient(transparent 62%, rgba(232,176,74,.45) 62%)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 20px}
+  .fact{background:#fffaf0;border:1px solid #ead9b4;border-radius:14px;padding:12px 12px 11px}
+  .fact strong{display:block;font-size:20px;line-height:1.1;color:#8a5e0d;font-family:"AppleMyungjo",serif}
+  .fact span{font-size:12px;color:#6b5b3b;display:block;margin-top:4px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:16px;padding:16px 22px;font-size:17px;font-weight:900;
+    background:linear-gradient(180deg,#1a3b47,#0f2a34);color:#f6f0df;cursor:pointer;width:100%;
+    font-family:inherit;box-shadow:0 10px 22px rgba(13,27,34,.28);
+    transition:transform .08s ease, box-shadow .2s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 26px rgba(13,27,34,.34)}
+  .btn:active{transform:translateY(1px)}
+  .btn.gold{background:linear-gradient(180deg,#f0bf5c,#d3952b);color:#2c1d02}
+  .btn.small{padding:11px 16px;font-size:14px;width:auto;border-radius:12px}
+  .btn.soft{background:#fffaf0;color:#2a2a23;border:1.5px solid #d9c9a4;box-shadow:none}
+  .fineprint{font-size:12px;color:#8a8578;margin-top:14px;line-height:1.55}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ---------- game HUD ---------- */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#e8f2ef}
+  .hud-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .file-chip{font-size:12px;font-weight:800;letter-spacing:.06em;color:#0d1b22;background:var(--gold);border-radius:8px;padding:4px 9px;white-space:nowrap}
+  .file-title{font-size:13.5px;font-weight:700;color:#dfece8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .score-box{font-size:12px;color:#9fc0b9;text-align:right;line-height:1.2;white-space:nowrap}
+  .score-box b{font-size:17px;color:#f3d891;font-variant-numeric:tabular-nums}
+  .icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#eaf3f0;font-size:17px;cursor:pointer;display:grid;place-items:center}
+  .icon-btn:hover{background:rgba(255,255,255,.16)}
+  .progress{height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold));border-radius:999px;transition:width .35s ease}
+
+  .lens-dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .lens-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:10px;color:rgba(255,255,255,.4)}
+  .lens-dot.on{background:linear-gradient(145deg,#f2d38b,#d3952b);border-color:#f2d38b;color:#3a2600;box-shadow:0 0 12px rgba(232,176,74,.45)}
+  .lens-dot.now{border-color:var(--mint);box-shadow:0 0 0 2px rgba(95,211,178,.25)}
+
+  /* ---------- question card ---------- */
+  .case-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .emblem{
+    flex:0 0 68px;width:68px;height:68px;border-radius:18px;display:grid;place-items:center;font-size:34px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,.75), transparent 45%),
+      linear-gradient(150deg, var(--ec1,#e8b04a), var(--ec2,#c98a1e));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), 0 8px 18px rgba(0,0,0,.16);
+  }
+  .case-meta{font-size:12px;font-weight:800;color:#8a6a21;letter-spacing:.04em;margin:2px 0 2px}
+  .case-title{font-family:"AppleMyungjo","Nanum Myeongjo","Batang",serif;font-size:clamp(21px,4.6vw,27px);line-height:1.28;margin:0;letter-spacing:-.01em}
+  .clue{background:#fffaf0;border:1px solid #e9d9b8;border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:15.5px;color:#33332c;margin:0 0 16px}
+  .clue b{color:#7a4b00}
+  .q{font-size:16.5px;font-weight:800;margin:0 0 12px;line-height:1.45}
+  .q:before{content:"Q. ";color:var(--gold-2)}
+
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.opts{grid-template-columns:1fr}}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;
+    background:#fffdf7;border:1.5px solid #ddcfae;border-radius:14px;padding:13px 14px;
+    font-size:14.8px;line-height:1.45;color:#26261f;cursor:pointer;font-family:inherit;font-weight:600;
+    transition:border-color .15s ease, background .15s ease, transform .06s ease;
+  }
+  .opt .key{flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#f0e4c8;color:#7a5410;display:grid;place-items:center;font-weight:900;font-size:13px;margin-top:1px}
+  .opt:hover:not(:disabled){border-color:var(--gold-2);background:#fff;transform:translateY(-1px)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:#1f9d74;background:#e9f8f1}
+  .opt.correct .key{background:#1f9d74;color:#fff}
+  .opt.wrong{border-color:#d05852;background:#fdeeed;opacity:.85}
+  .opt.wrong .key{background:#d05852;color:#fff}
+  .opt.gone{display:none}
+  .opt.dim{opacity:.45}
+
+  .feedback{margin-top:16px;border-radius:14px;padding:14px 16px;border:1px solid;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .feedback.ok{background:#ebf8f2;border-color:#9ed9c2}
+  .feedback.no{background:#fdf0ee;border-color:#efb6b1}
+  .fb-top{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15.5px;margin-bottom:6px}
+  .feedback.ok .fb-top{color:#137355}
+  .feedback.no .fb-top{color:#b03b34}
+  .fb-week{display:inline-block;font-size:12px;font-weight:800;color:#7a5410;background:#f6e3b9;border:1px solid #e6c982;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  .fb-body{font-size:14.5px;color:#33332c;margin:0}
+  .fb-lens{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#5a3f05;margin-top:8px}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .actions .btn{flex:1}
+
+  .hintbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  .hintbtn{background:none;border:1.5px dashed #c8b58a;color:#6d5a2e;border-radius:12px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+  .hintbtn:hover{background:#fdf5e2}
+  .hintbtn:disabled{opacity:.4;cursor:default}
+  .streak{font-size:12.5px;color:#7d6a41;font-weight:800}
+  .streak b{color:#c98a1e}
+
+  /* ---------- result ---------- */
+  .result-rank{text-align:center;padding:6px 0 2px}
+  .rank-medal{font-size:56px;line-height:1;margin-bottom:6px}
+  .rank-name{font-family:"AppleMyungjo","Nanum Myeongjo","Batang",serif;font-size:clamp(28px,6vw,38px);margin:2px 0 2px;letter-spacing:-.01em}
+  .rank-sub{font-size:15px;color:#4a4a40;margin:0 0 14px}
+  .score-strip{display:flex;justify-content:center;gap:10px;margin:12px 0 18px;flex-wrap:wrap}
+  .stat{background:#fffaf0;border:1px solid #e9d9b8;border-radius:14px;padding:10px 22px;min-width:104px;text-align:center}
+  .stat b{display:block;font-size:24px;color:#8a5e0d;font-family:"AppleMyungjo",serif;line-height:1.2}
+  .stat span{font-size:12px;color:#6b5b3b}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 16px}
+  .badge{display:flex;align-items:center;gap:8px;border:1px solid #e2d3b2;border-radius:12px;padding:8px 10px;font-size:12.5px;background:#fffdf7;color:#4d4636}
+  .badge i{font-style:normal;font-size:17px}
+  .badge.off{opacity:.45;filter:grayscale(1)}
+  .badge b{display:block;font-size:12px;line-height:1.25;color:#2f2c24}
+  .badge small{font-size:10.5px;color:#90856f}
+  .miss-note{background:#fffaf0;border:1px solid #e6d8ba;border-radius:14px;padding:14px 16px;margin-top:6px}
+  .miss-note h3{margin:0 0 8px;font-size:14px}
+  .miss-note li{font-size:13px;margin-bottom:8px;color:#3e3b32}
+  .miss-note li b{color:#8a5e0d}
+  .cta{background:linear-gradient(135deg,#12303a,#0d1f27);color:#eaf3ef;border-radius:16px;padding:18px 18px 16px;margin-top:16px}
+  .cta h3{margin:0 0 6px;font-size:17px;color:#f3d891;font-family:"AppleMyungjo",serif}
+  .cta p{margin:0 0 12px;font-size:13.5px;color:#c6dcd6}
+  .cta .btn.gold{width:100%}
+  .cta small{display:block;margin-top:10px;font-size:11.5px;color:#8eaba4}
+
+  /* ---------- modal (course info) ---------- */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(5,12,16,.72);display:flex;align-items:flex-end;justify-content:center;padding:0}
+  @media (min-width:640px){.modal{align-items:center;padding:24px}}
+  .sheet{background:var(--paper);width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 22px 26px;position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+  @media (min-width:640px){.sheet{border-radius:22px}}
+  .sheet h2{font-family:"AppleMyungjo",serif;margin:6px 0 4px;font-size:23px}
+  .sheet h3{font-size:14px;margin:18px 0 6px;color:#7a5410}
+  .sheet p,.sheet li{font-size:13.5px;color:#3c3a31}
+  .sheet ul{padding-left:18px;margin:6px 0}
+  .sheet table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  .sheet th,.sheet td{border:1px solid #e2d3b2;padding:6px 8px;text-align:left;vertical-align:top}
+  .sheet th{background:#f6ead0;color:#6b4b0c;white-space:nowrap}
+  .close-x{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:36px;height:36px;border-radius:50%;border:1px solid #d9c9a4;background:#fffaf0;font-size:18px;cursor:pointer;color:#5a4a26}
+  footer.page{color:#7e9a94;font-size:11.5px;text-align:center;margin-top:18px;line-height:1.6}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+  @media (max-width:420px){
+    .panel{padding:20px 16px 18px;border-radius:16px}
+    .facts{grid-template-columns:repeat(3,1fr);gap:6px}
+    .fact{padding:10px 8px}
+    .fact strong{font-size:17px}
+    .case-head{gap:10px}
+    .emblem{flex-basis:56px;width:56px;height:56px;font-size:28px;border-radius:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">文</div>
+      <div>문화코드 탐정<small>중앙대 K-MOOC 「게임 인문학」 체험형 미니게임</small></div>
+    </div>
+    <button class="ghost" id="btnCourse" type="button">강좌 안내</button>
+  </div>
+
+  <!-- ============ START ============ -->
+  <section class="panel" id="screenStart" aria-labelledby="mainTitle">
+    <span class="kicker">🎮 중앙대학교 K-MOOC 「게임 인문학」 (심호남) 체험형 미니게임</span>
+    <h1 class="title" id="mainTitle">문화코드<br><em>탐정</em></h1>
+    <p class="subtitle">게임 속에 숨은 '나라의 문법'을 읽어라 — 사건 파일 13개</p>
+    <p class="lead">
+      마리오는 왜 늘 제자리에 있을까? 중국 게임은 왜 장성 안에 갇혔을까?
+      FPS 속 주인공은 왜 늘 미국인일까? <b>게임을 인문학 렌즈로 들여다보면</b> 게임 너머의 사회·역사·세계가 보입니다.
+    </p>
+    <div class="facts" aria-label="게임 요약">
+      <div class="fact"><strong>13</strong><span>강의 주차를 담은 사건 파일</span></div>
+      <div class="fact"><strong>5분</strong><span>가볍게 즐기는 체험형 퀴즈</span></div>
+      <div class="fact"><strong>0개</strong><span>필요한 설치·로그인</span></div>
+    </div>
+    <button class="btn gold" id="btnStart" type="button">탐정 수첩 열기 →</button>
+    <p class="fineprint">
+      한 번에 하나씩, 단서를 읽고 문화코드를 고르면 됩니다. 정답을 맞히면 <b>인문학 렌즈</b>가 하나씩 모이고,
+      마지막에 나만의 탐정 등급이 나옵니다. &nbsp;·&nbsp; 원본 강좌: 중앙대학교 K-MOOC 「게임 인문학」(심호남 교수)
+    </p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screenGame" class="hidden" aria-live="polite">
+    <div class="hud">
+      <div class="hud-left">
+        <span class="file-chip" id="fileChip">파일 01</span>
+        <span class="file-title" id="fileTitle">사건 파일</span>
+      </div>
+      <div class="hud-right">
+        <div class="score-box">점수<br><b id="scoreVal">0</b></div>
+        <button class="icon-btn" id="btnMute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    <div class="lens-dots" id="lensDots" aria-label="모은 렌즈"></div>
+
+    <div class="panel">
+      <div class="case-head">
+        <div class="emblem" id="emblem" aria-hidden="true">🎮</div>
+        <div>
+          <div class="case-meta" id="caseMeta">사건 파일 #01 · 단서</div>
+          <h2 class="case-title" id="caseTitle">—</h2>
+        </div>
+      </div>
+      <p class="clue" id="clue">—</p>
+      <p class="q" id="question">—</p>
+      <div class="opts" id="opts"></div>
+
+      <div class="hintbar">
+        <button class="hintbtn" id="btnHint" type="button">💡 힌트 한 조각 (1개 오답 제거 · −30점)</button>
+        <span class="streak" id="streakVal">연속 정답 <b>0</b></span>
+      </div>
+
+      <div class="feedback hidden" id="feedback">
+        <div class="fb-top" id="fbTop"></div>
+        <span class="fb-week" id="fbWeek"></span>
+        <p class="fb-body" id="fbBody"></p>
+        <div class="fb-lens" id="fbLens"></div>
+        <div class="actions">
+          <button class="btn" id="btnNext" type="button">다음 단서 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="hidden" id="screenResult" aria-live="polite">
+    <div class="panel">
+      <div class="result-rank">
+        <div class="rank-medal" id="rankMedal">🏅</div>
+        <div class="case-meta" style="text-align:center">탐정 등급 발표</div>
+        <h2 class="rank-name" id="rankName">—</h2>
+        <p class="rank-sub" id="rankSub">—</p>
+      </div>
+      <div class="score-strip">
+        <div class="stat"><b id="resCorrect">0</b><span>맞힌 문화코드</span></div>
+        <div class="stat"><b id="resScore">0</b><span>탐정 점수</span></div>
+        <div class="stat"><b id="resRate">0%</b><span>정답률</span></div>
+      </div>
+      <div class="badges" id="resBadges"></div>
+      <div id="missWrap"></div>
+
+      <div class="cta">
+        <h3>이 미니게임은 강좌 「게임 인문학」을 체험형으로 옮긴 것입니다</h3>
+        <p>중앙대학교 K-MOOC 「게임 인문학」(심호남 교수) · 15주 · 무료 · 이수증 발급<br>
+        고전게임부터 최신게임까지, 게임 속에 투영된 국가별 문화코드를 읽어내는 강좌입니다.</p>
+        <a class="btn gold" href="https://www.kmooc.kr/view/course/detail/20000" target="_blank" rel="noopener">K-MOOC에서 강좌 보기 →</a>
+        <small>수강신청·운영기간: 2026. 5. 18. ~ 2026. 12. 31. (K-MOOC 홈페이지에서 무료 수강신청)</small>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn soft small" id="btnAgain" type="button" style="flex:1">↻ 다시 도전하기</button>
+        <button class="btn soft small" id="btnCopy" type="button" style="flex:1">📋 결과 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">
+    본 콘텐츠는 중앙대학교 K-MOOC 강좌 「게임 인문학」(심호남)의 학습 내용을 바탕으로 제작된 체험형 팬메이드 미니게임입니다.<br>
+    언급된 게임 이름과 상표는 각 권리자에게 있으며, 게임 화면·로고 이미지는 사용하지 않았습니다. (그래픽: CSS·이모지, 자체 제작)
+  </footer>
+</div>
+
+<!-- ============ COURSE MODAL ============ -->
+<div class="modal hidden" id="courseModal" role="dialog" aria-modal="true" aria-labelledby="courseTitle">
+  <div class="sheet">
+    <button class="close-x" id="btnCloseCourse" type="button" aria-label="닫기">✕</button>
+    <span class="kicker">원본 강좌 안내</span>
+    <h2 id="courseTitle">게임 인문학 (HUMANITIES OF GAMES)</h2>
+    <p><b>중앙대학교</b> · 교수 <b>심호남</b> · 15주 · 학습인정시간 15시간 · 난이도 입문 · 수료증 발급 · 수강료 무료</p>
+    <p>운영기간: 2026. 5. 18. ~ 2026. 12. 31. / 수강신청: K-MOOC 홈페이지에서 상시(~12.31.)</p>
+    <h3>강좌 소개</h3>
+    <p>문화콘텐츠에는 인간의 패턴이 그대로 투영되어 있다. 본 강좌는 게임 속에 투영된 국가별 문화코드를 독해하여 인간의 패턴을 읽어내는 것을 주요한 목표로 삼는다. 고전게임부터 최신게임까지 게임의 미시사와 거시사를 망라하며 인문학적 관점에서 게임에 깃든 시대정신과 거대한 세계의 움직임을 관측한다.</p>
+    <h3>학습 목표</h3>
+    <ul>
+      <li>게임은 해당 국가와 사회의 문화를 반영한다. 게임들의 내부구조를 분석하고 게임과 사회의 상호작용을 살펴 게임 내부의 인문학적 요소를 분석할 수 있다.</li>
+      <li>게임이 인문적 요소와 결합되어 있음을 설명할 수 있다.</li>
+      <li>게임을 통해 사회적 맥락과 함의를 파악할 수 있다.</li>
+    </ul>
+    <h3>15주 차시 구성</h3>
+    <table>
+      <thead><tr><th>주차</th><th>주제</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>놀이의 인간 (호모 루덴스) — 놀이의 산업화, 〈스타크래프트〉와 한국의 산업</td></tr>
+        <tr><td>2</td><td>일본사회와 슈퍼마리오 — 『국화와 칼』, 和(와)의 질서</td></tr>
+        <tr><td>3</td><td>SEGA 「용과 같이」에 나타난 일본인의 외국인 혐오와 변화 양상</td></tr>
+        <tr><td>4</td><td>포르투갈과 닌텐도 — 대항해시대의 빛과 그림자, 닌텐도의 흥망성쇠</td></tr>
+        <tr><td>5</td><td>스탠다드와 게임 — 진나라·북군의 표준화, 비디오테이프·MP3·게임기 표준 전쟁</td></tr>
+        <tr><td>6</td><td>만리장성과 중국게임 — 규제와 판호(版號)의 장성</td></tr>
+        <tr><td>7</td><td>카피라이트와 카피레프트 — 저작권과 공유, 〈스트리트 파이터 2〉</td></tr>
+        <tr><td>8</td><td>중간고사</td></tr>
+        <tr><td>9</td><td>인간은 선한가 악한가 — 맹자·순자·고자, 〈리니지2〉 바츠혁명, 〈디트로이트: 비컴 휴먼〉</td></tr>
+        <tr><td>10</td><td>코에이의 역사시뮬레이션과 프로파간다 — 〈삼국지〉, 〈망국의 이지스 2035〉</td></tr>
+        <tr><td>11</td><td>왜 레트로 게임인가 — 노스탤지어, 므두셀라 증후군, 리메이크·리마스터</td></tr>
+        <tr><td>12</td><td>시대와 게임 — 〈배틀그라운드〉, 〈동물의 숲〉, 서브컬처</td></tr>
+        <tr><td>13</td><td>FPS게임과 미국패권주의, 세계시민으로 — 〈콜 오브 듀티〉, 〈배틀필드〉</td></tr>
+        <tr><td>14</td><td>게임의 사회적 의미와 미래 — 게임 산업, 게임엔진, 효용과 부작용</td></tr>
+        <tr><td>15</td><td>기말고사</td></tr>
+      </tbody>
+    </table>
+    <h3>이수 및 평가 기준</h3>
+    <p>이수기준: 출석에 이상이 없을 경우 60%의 성취도. 평가: 퀴즈 10% + 토론 20% + 과제 10% + 중간고사 30% + 기말고사 30%.</p>
+    <div class="cta" style="margin-top:16px">
+      <h3>직접 수강해 보세요</h3>
+      <p>K-MOOC에서 누구나 무료로 수강할 수 있습니다.</p>
+      <a class="btn gold" href="https://www.kmooc.kr/view/course/detail/20000" target="_blank" rel="noopener">K-MOOC 강좌 페이지 열기 →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ROUNDS = [
+    {
+      week:"1주차 · 놀이의 인간 (호모 루덴스)",
+      title:"IMF 위기, PC방이 나라를 깨웠다?",
+      emoji:"🕹️", c1:"#5fd3b2", c2:"#1f7a66",
+      clue:"1998년 외환위기 한복판, 한국의 거리엔 <b>PC방</b>이 늘어났다. 〈스타크래프트〉를 하려는 사람들 덕에 <b>초고속 인터넷</b>과 <b>게임 방송</b>이 빠르게 퍼졌고, 게임은 거대한 산업이 되었다.",
+      q:"이 이야기가 보여주는 '놀이의 힘'은?",
+      opts:[
+        "놀이는 산업구조를 바꾸고 혁신을 만들어낸다",
+        "놀이는 언제나 시간 낭비일 뿐이다",
+        "놀이는 혼자서만 즐길 때 힘이 세진다",
+        "놀이와 기술 발전은 서로 상관이 없다"
+      ],
+      answer:0,
+      explain:"인류는 놀이(호모 루덴스)를 통해 성장하고 창조해 왔습니다. 〈스타크래프트〉와 PC방은 초고속 인터넷·게임 방송 산업을 키운 '놀이의 산업화' 대표 사례입니다.",
+      lens:"호모 루덴스", lensEmoji:"🕹️"
+    },
+    {
+      week:"2주차 · 일본사회와 슈퍼마리오",
+      title:"마리오는 왜 늘 '제자리'에 있을까?",
+      emoji:"🍄", c1:"#f28b82", c2:"#a8322c",
+      clue:"〈슈퍼마리오〉에서 마리오도, 피치공주도, 심지어 쿠파도 <b>자기에게 정해진 위치</b>를 지킨다. 질서와 조화를 깨는 것은 오히려 '불협화음'처럼 그려진다.",
+      q:"이 게임에 투영된 일본의 문화코드는?",
+      opts:[
+        "和(와) — 조화를 깨지 않고 각자의 알맞은 위치를 지킨다",
+        "自由 — 개인이 언제든 질서를 깨뜨린다",
+        "版號 — 국가가 모든 게임을 금지한다",
+        "拓殖 — 새로운 대륙을 향해 끊임없이 개척한다"
+      ],
+      answer:0,
+      explain:"루스 베네딕트의 『국화와 칼』은 일본을 '각자의 정해진 위치'를 중시하는 문화로 설명합니다. 〈슈퍼마리오〉·〈역전재판〉·〈고스트 오브 쓰시마〉 같은 일본 게임에는 和를 지키려는 의식이 담겨 있습니다.",
+      lens:"和 · 각자의 자리", lensEmoji:"🍄"
+    },
+    {
+      week:"3주차 · SEGA 「용과 같이」",
+      title:"가미조의 거리, 누가 '바깥사람'인가?",
+      emoji:"🐉", c1:"#8e7cf0", c2:"#3d2c8d",
+      clue:"〈용과 같이〉 시리즈는 일본 사회의 야쿠자 관과 함께, <b>재일 한국인·중국인</b>을 향한 고정관념과 배제의 시선을 드러내고, 시대에 따라 바뀌는 인식도 보여준다.",
+      q:"이 게임을 읽는 인문학의 시선은?",
+      opts:[
+        "게임은 사회의 편견과 '외국인 혐오', 그리고 그 변화를 그대로 비춘다",
+        "게임은 현실 사회와 아무 관련이 없다",
+        "일본 게임은 늘 일본을 칭송하는 도구일 뿐이다",
+        "게임 속 등장인물은 모두 실제 인물이다"
+      ],
+      answer:0,
+      explain:"〈용과 같이〉의 가미조 거리는 일본 현대사회를 그대로 옮겨 온 무대입니다. 야쿠자·재일 한국인·중국인의 스테레오타입과 그 변화 양상을 읽으면, 게임이 시대의 인식을 비추는 거울임을 알 수 있습니다.",
+      lens:"排除 · 누구를 '바깥'이라 부르는가", lensEmoji:"🐉"
+    },
+    {
+      week:"4주차 · 포르투갈과 닌텐도",
+      title:"대항해의 나라에서 게임왕국까지",
+      emoji:"⛵", c1:"#66b6f2", c2:"#1d5a99",
+      clue:"항해왕 엔히크의 후원으로 대항해시대를 연 포르투갈은 번영한 뒤 몰락했고, 그 <b>빛과 그림자</b>를 닮은 일본의 닌텐도는 세계 게임의 왕좌에 오른 뒤 다시 흔들렸다.",
+      q:"강의가 두 이야기에서 읽는 교훈은?",
+      opts:[
+        "옳지 못한 방법으로 쌓아 올린 부는 결국 무너진다",
+        "가장 먼저 바다에 나선 나라는 영원히 번영한다",
+        "게임 산업은 국력과 아무 상관이 없다",
+        "항해와 게임은 모두 우연으로만 성공한다"
+      ],
+      answer:0,
+      explain:"포르투갈의 해외원정과 몰락, 닌텐도의 흥망성쇠를 나란히 놓고 보는 4주차의 시선입니다. 화려한 성장 뒤에 숨은 빛과 그림자를 함께 보는 것이 게임 인문학의 힘입니다.",
+      lens:"航海 · 빛과 그림자", lensEmoji:"⛵"
+    },
+    {
+      week:"5주차 · 스탠다드와 게임",
+      title:"진나라와 북군이 이긴 공통점은 '규격'?",
+      emoji:"📼", c1:"#f2c14e", c2:"#a8720e",
+      clue:"진나라가 혼란을 통일하고 미 북군이 남군을 이긴 데에는 <b>표준화</b>가 있었다. 비디오테이프 전쟁, MP3, 그리고 소니와 MS의 게임기 경쟁도 같은 싸움이다.",
+      q:"게임업계의 표준 쟁탈전이 남긴 교훈은?",
+      opts:[
+        "표준을 잡은 쪽이 시장과 생태계를 주도한다",
+        "표준은 시장과 아무 관련이 없다",
+        "성능이 가장 좋은 기기가 언제나 이긴다",
+        "표준화는 산업을 멈추게 한다"
+      ],
+      answer:0,
+      explain:"5주차는 진나라의 도량형 통일과 북군의 철도·규격화에서 시작해 비디오테이프·MP3·게임기 전쟁으로 이어집니다. 어떤 표준이 세상의 문법이 되는지 지켜보는 것은 게임 산업을 읽는 핵심 열쇠입니다.",
+      lens:"標準 · 세상의 문법", lensEmoji:"📼"
+    },
+    {
+      week:"6주차 · 만리장성과 중국게임",
+      title:"장성 안의 게임, '판호'라는 두 번째 장성",
+      emoji:"🧱", c1:"#e07a5f", c2:"#8e3b22",
+      clue:"만리장성은 나라를 지킨 신화로 불리지만, 폐쇄는 오히려 왕조를 약화시켰다. 오늘날 중국 게임은 안으로는 <b>규제</b>로, 밖으로는 <b>판호(版號)</b>라는 허가증으로 장성 안에 갇혀 있다.",
+      q:"이 강의가 말하는 중국 게임의 '장성'은?",
+      opts:[
+        "내부 규제와 판호 허가제가 게임시장을 통제하는 장벽",
+        "중국 게임은 모든 나라에서 자유롭게 유통된다",
+        "중국은 게임을 산업으로 인정하지 않는다",
+        "장성은 외국 게임만 보호한다"
+      ],
+      answer:0,
+      explain:"6주차의 핵심은 '만들어진 신화'로서의 만리장성입니다. 장성이 중화를 정말 보호했는지 역사적 사실로 되짚으며, 규제와 판호로 둘러싸인 중국 게임산업의 현재를 읽습니다.",
+      lens:"版號 · 장성 안의 시장", lensEmoji:"🧱"
+    },
+    {
+      week:"7주차 · 카피라이트와 카피레프트",
+      title:"〈스트리트 파이터 2〉는 왜 시장을 키웠을까?",
+      emoji:"🥊", c1:"#f78fb3", c2:"#a02c5a",
+      clue:"게임은 태생부터 불법복제와 싸워 왔다. 그런데 격투게임 시장의 파이를 키운 것은 오히려 〈스트리트 파이터 2〉를 둘러싼 <b>카피레프트</b>적 확산이었다.",
+      q:"카피라이트와 카피레프트의 차이는?",
+      opts:[
+        "카피라이트는 내 권리를 지키고, 카피레프트는 권리를 열어 함께 나눈다",
+        "둘 다 똑같이 복제를 금지한다",
+        "카피레프트는 모든 저작권을 없앤다",
+        "카피라이트는 게임에만 적용되지 않는다"
+      ],
+      answer:0,
+      explain:"7주차는 저작권(카피라이트)과, 권리를 열어 시장 전체를 키우는 카피레프트를 대비시킵니다. 〈스트리트 파이터 2〉의 사례는 '공유'가 어떻게 산업을 키우는지 보여줍니다.",
+      lens:"⚖ 카피레프트", lensEmoji:"🥊"
+    },
+    {
+      week:"9주차 · 인간은 선한가 악한가",
+      title:"바츠혁명에서 디트로이트까지 — 게임 속 인간의 본성",
+      emoji:"🎭", c1:"#b8a1e8", c2:"#5a3d99",
+      clue:"〈리니지2〉의 '바츠혁명'은 혼란 속에서도 사람들이 질서를 만들려 했다는 것을 보여주고, 〈댓 드래곤 캔서〉와 〈디트로이트: 비컴 휴먼〉은 <b>선택하는 존재</b>로서의 인간을 묻는다.",
+      q:"이 게임들이 공통으로 던지는 질문은?",
+      opts:[
+        "인간은 선한가 악한가 — 그리고 게임 속에서 우리는 어떤 선택을 하는가",
+        "게임을 잘하면 인생도 잘 풀리는가",
+        "게임 속 행동은 현실의 도덕과 무관한가",
+        "인간은 태어날 때부터 완벽한가"
+      ],
+      answer:0,
+      explain:"9주차는 맹자·순자·고자의 성선설·성악설에서 출발해, 〈리니지2〉의 바츠혁명과 〈디트로이트: 비컴 휴먼〉 속 선택으로 이어집니다. 게임은 인간의 선악을 실험하는 도덕의 놀이터입니다.",
+      lens:"善惡 · 선택하는 존재", lensEmoji:"🎭"
+    },
+    {
+      week:"10주차 · 코에이의 역사시뮬레이션과 프로파간다",
+      title:"역사 시뮬레이션은 누구의 역사를 가르치는가?",
+      emoji:"🏯", c1:"#e6b56e", c2:"#8a5a1c",
+      clue:"〈삼국지〉·〈대항해시대〉·〈징기스칸〉의 코에이는 역사를 게임으로 만들며 자국 역사를 띄웠다. 〈망국의 이지스 2035〉와 〈제독의 결단〉은 군국주의를 부추기는 <b>프로파간다</b>로 비판받는다.",
+      q:"역사 게임을 볼 때 필요한 시선은?",
+      opts:[
+        "게임도 역사를 높이고 군국주의를 키울 수 있으니 비판적으로 읽어야 한다",
+        "역사 게임은 교과서보다 언제나 정확하다",
+        "게임 속 역사는 현실과 절대 닮지 않는다",
+        "역사 게임은 일본에서만 만들어진다"
+      ],
+      answer:0,
+      explain:"10주차는 코에이의 역사시뮬레이션을 중심으로, 게임이 자국 역사를 높이고 군국주의를 전파하는 프로파간다가 될 수 있음을 봅니다. 게임의 역사와 세계관은 누군가의 해석이라는 것을 기억하세요.",
+      lens:"宣傳 · 누구의 역사인가", lensEmoji:"🏯"
+    },
+    {
+      week:"11주차 · 왜 레트로 게임인가",
+      title:"추억을 먹고 사는 게임들",
+      emoji:"🕰️", c1:"#9ad0c2", c2:"#2f6f61",
+      clue:"〈파이널판타지〉 〈드래곤퀘스트〉의 리메이크·리마스터가 불티난다. 3040 세대를 겨냥한 이 전략은 <b>므두셀라 증후군</b>이라는 노스탤지어의 정서를 이용한다.",
+      q:"강의가 말하는 레트로의 힘은?",
+      opts:[
+        "추억(노스탤지어)의 정서는 이성보다 강력하게 사람을 움직인다",
+        "옛 게임은 그래픽이 좋아서 다시 사는 것이다",
+        "리메이크는 언제나 완전히 새로운 게임이다",
+        "레트로 게임은 어린이들이 더 좋아한다"
+      ],
+      answer:0,
+      explain:"11주차는 노스탤지어가 왜 강력한 시장의 힘인지, 므두셀라 증후군과 리메이크·리마스터의 흥행을 통해 살펴봅니다. 레트로는 이성의 영역만으로 설명되지 않는 감정의 산업입니다.",
+      lens:"回顧 · 노스탤지어", lensEmoji:"🕰️"
+    },
+    {
+      week:"12주차 · 시대와 게임",
+      title:"배틀그라운드·동물의 숲·서브컬처, 한 시대의 세 얼굴",
+      emoji:"🌇", c1:"#f2a65a", c2:"#a3510e",
+      clue:"게임은 '애들 장난'에서 최첨단 미래 산업으로 인식이 바뀌었다. 무한경쟁은 〈배틀그라운드〉로, 힐링은 〈동물의 숲〉으로, 서브컬처의 욕망은 화려한 캐릭터 게임으로 나타난다.",
+      q:"게임을 통해 알 수 있는 것은?",
+      opts:[
+        "그 시대 사람들의 마음과 세태가 게임에 그대로 비친다",
+        "게임의 인기는 시대와 상관없이 늘 같다",
+        "게임은 아직도 모두 '애들 장난'으로만 여겨진다",
+        "힐링 게임은 경쟁 사회와 아무 관계가 없다"
+      ],
+      answer:0,
+      explain:"12주차의 주제는 '시대와 게임'입니다. 무한경쟁·힐링·서브컬처처럼, 게임은 그 시대가 품고 있던 욕망과 불안을 가장 빠르게 반영하는 문화콘텐츠입니다.",
+      lens:"時代 · 세태의 거울", lensEmoji:"🌇"
+    },
+    {
+      week:"13주차 · FPS게임과 미국패권주의, 세계시민으로",
+      title:"총을 든 주인공은 왜 늘 미국인일까?",
+      emoji:"🎯", c1:"#7aa7e8", c2:"#274d8a",
+      clue:"〈둠〉에서 〈콜 오브 듀티: 모던 워페어〉까지, FPS 게임의 미국은 세계평화의 수호자가 된다. 그러나 〈배틀필드〉나 〈블랙 옵스 2〉는 미국 아닌 다른 시각에서 전쟁을 보여준다.",
+      q:"FPS 게임을 인문학적으로 읽는 방법은?",
+      opts:[
+        "화면 뒤에 숨은 미국 패권주의와 다른 시각을 함께 읽는다",
+        "FPS는 총만 쏘는 게임이니 해석할 것이 없다",
+        "미국 게임은 모두 반미 성향이다",
+        "FPS 게임 속 전쟁은 모두 실제 전쟁 기록이다"
+      ],
+      answer:0,
+      explain:"13주차는 FPS 게임이 미국을 세계평화의 수호자로 그리는 방식을 비판적으로 살피고, 〈배틀필드〉·〈블랙 옵스 2〉처럼 다른 시각을 제공하는 게임도 함께 봅니다. 게임 너머의 세계 움직임을 읽는 것이 목표입니다.",
+      lens:"世界市民 · 다른 시각", lensEmoji:"🎯"
+    },
+    {
+      week:"14주차 · 게임의 사회적 의미와 미래",
+      title:"게임엔진이 도시를 짓는다?",
+      emoji:"🚀", c1:"#8fd3a8", c2:"#276b44",
+      clue:"게임은 수출 효자 산업이 되었고, <b>게임엔진</b>은 영상 제작·디자인·디지털 트윈까지 쓰인다. 그와 동시에 명품 사업의 프로파간다라는 부작용도 함께 커지고 있다.",
+      q:"14주차가 말하는 게임의 미래는?",
+      opts:[
+        "게임엔진은 다른 산업으로 퍼지지만, 효용과 부작용을 함께 봐야 한다",
+        "게임은 엔터테인먼트에만 머문다",
+        "게임엔진은 영상 제작에 쓸 수 없다",
+        "게임 산업이 커지면 부작용은 저절로 사라진다"
+      ],
+      answer:0,
+      explain:"14주차는 게임 산업의 규모와 게임엔진의 확장(영상·디자인·디지털 트윈)을 보여주고, 동시에 게임의 효용과 부작용을 함께 보자고 말합니다. 게임체인저가 된 게임의 다음 장을 읽어 보세요.",
+      lens:"未來 · 게임체인저", lensEmoji:"🚀"
+    }
+  ];
+
+  const RANKS = [
+    {min:12, medal:"🏆", name:"문화코드 그랜드마스터", sub:"게임 너머의 세계가 보입니다. 당신은 이미 게임 인문학자!"},
+    {min:10, medal:"🥇", name:"문화코드 탐정", sub:"날카로운 렌즈를 가졌네요. 몇 조각만 더 읽으면 완벽한 탐정입니다."},
+    {min:7,  medal:"🥈", name:"호모 루덴스", sub:"놀이의 눈으로 세상을 보기 시작했습니다. 다시 도전해 렌즈를 더 모아 보세요."},
+    {min:0,  medal:"🔍", name:"예비 탐정", sub:"첫 단서를 찾았습니다. 강좌와 함께라면 금세 문화코드가 읽히기 시작합니다."}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const state = { i:0, score:0, streak:0, bestStreak:0, correct:0, results:[], answered:false, hintUsed:false, muted:false, shuffled:[] };
+
+  // ---------- sound (tiny WebAudio chime) ----------
+  let audioCtx = null;
+  function beep(type){
+    if(state.muted) return;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const seq = type === "ok" ? [523.25, 659.25, 783.99] : (type === "no" ? [220, 196] : [660]);
+      seq.forEach((f, idx) => {
+        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, now + idx*0.09);
+        g.gain.exponentialRampToValueAtTime(0.08, now + idx*0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx*0.09 + 0.16);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(now + idx*0.09); o.stop(now + idx*0.09 + 0.18);
+      });
+    }catch(e){ /* silent */ }
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function shuffleOptions(round){
+    const pairs = round.opts.map((text, idx) => ({text, ok: idx === round.answer}));
+    const mixed = shuffle(pairs);
+    return { opts: mixed.map(p => p.text), answer: mixed.findIndex(p => p.ok) };
+  }
+
+  // ---------- screens ----------
+  function showScreen(id){
+    ["screenStart","screenGame","screenResult"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function renderLensDots(){
+    const box = $("lensDots");
+    box.innerHTML = "";
+    ROUNDS.forEach((r, idx) => {
+      const d = document.createElement("span");
+      d.className = "lens-dot";
+      if(idx < state.i) d.classList.add("on"); // answered
+      if(idx === state.i) d.classList.add("now");
+      d.textContent = idx < state.i ? (state.results[idx] && state.results[idx].ok ? "✓" : "·") : (idx + 1);
+      d.title = idx < state.i ? r.lens : ("사건 파일 " + (idx + 1));
+      box.appendChild(d);
+    });
+  }
+
+  function startGame(){
+    state.i = 0; state.score = 0; state.streak = 0; state.bestStreak = 0; state.correct = 0; state.results = [];
+    state.shuffled = ROUNDS.map(r => shuffleOptions(r));
+    $("scoreVal").textContent = "0";
+    showScreen("screenGame");
+    renderRound();
+  }
+
+  function renderRound(){
+    const r = ROUNDS[state.i];
+    const s = state.shuffled[state.i];
+    state.answered = false; state.hintUsed = false;
+
+    $("fileChip").textContent = "파일 " + String(state.i + 1).padStart(2, "0");
+    $("fileTitle").textContent = r.title;
+    $("caseMeta").textContent = "사건 파일 #" + String(state.i + 1).padStart(2, "0") + " · 단서를 읽으세요";
+    $("caseTitle").textContent = r.title;
+    $("emblem").textContent = r.emoji;
+    $("emblem").style.setProperty("--ec1", r.c1);
+    $("emblem").style.setProperty("--ec2", r.c2);
+    $("clue").innerHTML = r.clue;
+    $("question").textContent = r.q;
+    $("progressBar").style.width = ((state.i) / ROUNDS.length * 100) + "%";
+    $("streakVal").innerHTML = "연속 정답 <b>" + state.streak + "</b>";
+    $("feedback").classList.add("hidden");
+    $("feedback").className = "feedback hidden";
+    $("btnHint").disabled = false;
+    $("btnHint").style.display = "";
+
+    const box = $("opts");
+    box.innerHTML = "";
+    const keys = ["A","B","C","D"];
+    s.opts.forEach((text, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.dataset.idx = idx;
+      b.innerHTML = '<span class="key">' + keys[idx] + '</span><span>' + text + '</span>';
+      b.addEventListener("click", () => choose(idx));
+      box.appendChild(b);
+    });
+
+    renderLensDots();
+  }
+
+  function choose(idx){
+    if(state.answered) return;
+    state.answered = true;
+    const r = ROUNDS[state.i];
+    const s = state.shuffled[state.i];
+    const ok = idx === s.answer;
+    const allBtns = Array.from(document.querySelectorAll("#opts .opt"));
+    allBtns.forEach(b => {
+      b.disabled = true;
+      const bi = Number(b.dataset.idx);
+      if(bi === s.answer) b.classList.add("correct");
+      else if(bi === idx) b.classList.add("wrong");
+    });
+
+    let gained = 0;
+    if(ok){
+      gained = 100;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      if(state.streak >= 2) gained += Math.min((state.streak - 1) * 20, 60);
+      if(state.hintUsed) gained = Math.max(0, gained - 30);
+      state.correct += 1;
+      state.score += gained;
+      beep("ok");
+    } else {
+      state.streak = 0;
+      beep("no");
+    }
+    state.results[state.i] = { ok: ok, picked: idx, answer: s.answer, gained: gained };
+
+    $("scoreVal").textContent = state.score;
+    $("streakVal").innerHTML = "연속 정답 <b>" + state.streak + "</b>";
+
+    const fb = $("feedback");
+    fb.className = "feedback " + (ok ? "ok" : "no");
+    $("fbTop").textContent = ok ? ("정답! +" + gained + "점" + (state.streak >= 2 ? " · " + state.streak + "연속 통찰!" : "")) : "아쉽습니다 — 정답은 [" + s.opts[s.answer] + "]";
+    $("fbWeek").textContent = r.week;
+    $("fbBody").textContent = r.explain;
+    $("fbLens").textContent = ok ? ("🔎 렌즈 획득: " + r.lensEmoji + " " + r.lens) : ("🔎 렌즈 미획득: " + r.lensEmoji + " " + r.lens);
+    $("btnNext").textContent = state.i < ROUNDS.length - 1 ? "다음 단서 →" : "탐정 등급 확인 →";
+
+    // progress bar now
+    $("progressBar").style.width = ((state.i + 1) / ROUNDS.length * 100) + "%";
+    renderLensDots();
+
+    // scroll feedback into view on small screens
+    setTimeout(() => { fb.scrollIntoView({behavior:"smooth", block:"nearest"}); }, 60);
+  }
+
+  function hint(){
+    if(state.answered || state.hintUsed) return;
+    state.hintUsed = true;
+    const s = state.shuffled[state.i];
+    const wrongBtns = Array.from(document.querySelectorAll("#opts .opt")).filter(b => Number(b.dataset.idx) !== s.answer && !b.classList.contains("gone"));
+    if(wrongBtns.length){
+      const pick = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+      pick.classList.add("gone");
+    }
+    $("btnHint").disabled = true;
+    beep("tick");
+  }
+
+  function next(){
+    if(!state.answered) return;
+    if(state.i < ROUNDS.length - 1){
+      state.i += 1;
+      renderRound();
+      window.scrollTo({top:0, behavior:"smooth"});
+    } else {
+      finish();
+    }
+  }
+
+  function finish(){
+    const total = ROUNDS.length;
+    const rate = Math.round(state.correct / total * 100);
+    const rank = RANKS.find(r => state.correct >= r.min);
+    $("rankMedal").textContent = rank.medal;
+    $("rankName").textContent = rank.name;
+    $("rankSub").textContent = rank.sub;
+    $("resCorrect").textContent = state.correct + " / " + total;
+    $("resScore").textContent = state.score;
+    $("resRate").textContent = rate + "%";
+
+    const badges = $("resBadges");
+    badges.innerHTML = "";
+    state.results.forEach((res, idx) => {
+      const r = ROUNDS[idx];
+      const el = document.createElement("div");
+      el.className = "badge" + (res && res.ok ? "" : " off");
+      el.innerHTML = "<i>" + (res && res.ok ? r.lensEmoji : "🔒") + "</i><div><b>" + r.lens + "</b><small>" + r.week.split(" · ")[0] + (res && res.ok ? " · 획득" : " · 미획득") + "</small></div>";
+      badges.appendChild(el);
+    });
+
+    const misses = state.results.map((res, idx) => ({res, idx})).filter(x => !x.res.ok);
+    const missWrap = $("missWrap");
+    if(misses.length === 0){
+      missWrap.innerHTML = '<div class="miss-note"><h3>🎉 전부 정답! 놓친 문화코드가 없습니다.</h3><p style="margin:0;font-size:13px">게임 인문학의 13개 렌즈를 모두 손에 넣었네요. 이제 실제 강좌에서 더 깊이 파고들어 보세요.</p></div>';
+    } else {
+      let html = '<div class="miss-note"><h3>📖 오답 노트 — 이 렌즈는 다시 봐요</h3><ul>';
+      misses.forEach(({res, idx}) => {
+        const r = ROUNDS[idx];
+        const s = state.shuffled[idx];
+        html += "<li><b>" + (idx + 1) + ". " + r.title + "</b> <span style='color:#8a6a21'>(" + r.week + ")</span><br>정답: " + s.opts[s.answer] + "</li>";
+      });
+      html += "</ul></div>";
+      missWrap.innerHTML = html;
+    }
+
+    showScreen("screenResult");
+  }
+
+  function copyResult(){
+    const rank = RANKS.find(r => state.correct >= r.min);
+    const txt = "🔎 문화코드 탐정 — 게임 인문학 체험형 미니게임\n등급: " + rank.name + " (" + state.correct + "/" + ROUNDS.length + " 정답, " + state.score + "점)\n중앙대 K-MOOC 「게임 인문학」(심호남) https://www.kmooc.kr/view/course/detail/20000";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = $("btnCopy"); const old = b.textContent; b.textContent = "✅ 복사됨!"; setTimeout(() => b.textContent = old, 1600);
+      }).catch(() => fallbackCopy(txt));
+    } else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt){
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    const b = $("btnCopy"); const old = b.textContent; b.textContent = "✅ 복사됨!"; setTimeout(() => b.textContent = old, 1600);
+  }
+
+  // ---------- events ----------
+  $("btnStart").addEventListener("click", startGame);
+  $("btnNext").addEventListener("click", next);
+  $("btnHint").addEventListener("click", hint);
+  $("btnAgain").addEventListener("click", startGame);
+  $("btnCopy").addEventListener("click", copyResult);
+  $("btnMute").addEventListener("click", () => {
+    state.muted = !state.muted;
+    $("btnMute").textContent = state.muted ? "🔇" : "🔊";
+  });
+  $("btnCourse").addEventListener("click", () => $("courseModal").classList.remove("hidden"));
+  $("btnCloseCourse").addEventListener("click", () => $("courseModal").classList.add("hidden"));
+  $("courseModal").addEventListener("click", e => { if(e.target === $("courseModal")) $("courseModal").classList.add("hidden"); });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape") $("courseModal").classList.add("hidden");
+    if(!$("screenGame").classList.contains("hidden") && !state.answered){
+      const map = {"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3};
+      const k = e.key.toLowerCase();
+      if(k in map){
+        const btns = document.querySelectorAll("#opts .opt");
+        const b = btns[map[k]];
+        if(b && !b.classList.contains("gone")) b.click();
+      }
+    }
+    if(e.key === "Enter" && state.answered && $("feedback").classList.contains("hidden") === false){
+      // Enter advances after feedback (avoid double firing on button)
+      if(document.activeElement === document.body) next();
+    }
+  });
+})();
+</script>
+</body>
+</html>
